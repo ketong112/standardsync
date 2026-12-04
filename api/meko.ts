@@ -144,7 +144,21 @@ export default async function handler(req: any, res: any) {
 
   try {
     if (req.method === 'GET') {
+      // All ops go through GET: POST hangs on this Vercel Node function
+      // (GETs return in ~1s, every POST hangs — including a bodyless one to
+      // an unknown op — while POSTs to other Vercel projects work fine).
+      // Args arrive as one JSON-encoded `args` query param.
       const op = String(req.query?.op ?? '');
+      const argsRaw = req.query?.args;
+      let args: Record<string, unknown> = {};
+      if (typeof argsRaw === 'string' && argsRaw) {
+        try {
+          args = JSON.parse(argsRaw) as Record<string, unknown>;
+        } catch {
+          fail(res, 400, 'args must be JSON');
+          return;
+        }
+      }
       if (op === 'datapack') {
         json(res, 200, await rest(`/datapacks/${DATAPACK_ID}`));
         return;
@@ -165,7 +179,13 @@ export default async function handler(req: any, res: any) {
         json(res, 200, out.items ?? []);
         return;
       }
-      fail(res, 400, `Unknown read op: ${op}`);
+      const tool = MCP_OPS[op];
+      if (tool) {
+        const out = await mcp(tool, { datapack_id: DATAPACK_ID, ...args });
+        json(res, 200, out);
+        return;
+      }
+      fail(res, 400, `Unknown op: ${op}`);
       return;
     }
 

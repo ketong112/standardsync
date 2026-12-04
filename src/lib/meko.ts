@@ -48,11 +48,10 @@ export interface ConversationDetail {
 }
 
 async function request<T>(op: string, args: Record<string, unknown> = {}): Promise<T> {
-  const res = await fetch('/api/meko', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ op, ...args }),
-  });
+  // GET-only: POST hangs on this Vercel Node function (see api/meko.ts),
+  // so every op — reads and writes — goes through a GET with JSON args.
+  const qs = new URLSearchParams({ op, args: JSON.stringify(args) });
+  const res = await fetch(`/api/meko?${qs.toString()}`);
   const body = (await res.json()) as { data?: T; error?: string };
   if (!res.ok) throw new Error(body.error ?? `Meko request failed (${op})`);
   return body.data as T;
