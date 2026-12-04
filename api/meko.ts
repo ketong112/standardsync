@@ -42,69 +42,83 @@ async function rest(path: string, init?: RequestInit) {
   return (body as { data?: unknown })?.data ?? body;
 }
 
-/** Call one MCP tool over streamable HTTP (SSE) and unwrap its result. */
+/** Call one MCP tool over streamable HTTP (SSE) and unwrap its result.
+ * The MCP server may hold the SSE stream open after answering, so we read
+ * incrementally and resolve as soon as one complete JSON-RPC response frame
+ * has arrived — we never wait for the stream to end. A 25s abort keeps a
+ * hung upstream from hanging the function. */
 async function mcp(tool: string, args: Record<string, unknown>): Promise<unknown> {
-  const res = await fetch(MCP_URL, {
-    method: 'POST',
-    headers: {
-      ...HEADERS,
-      'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-    },
-    body: JSON.stringify({
-      jsonrpc: '2.0',
-      id: Date.now(),
-      method: 'tools/call',
-      params: { name: tool, arguments: args },
-    }),
-  });
-  const text = await res.text();
-  // SSE frames arrive with CRLF line endings; a single message's data can
-  // span several `data:` lines, so collect them and parse the joined text.
-  const dataLines: string[] = [];
-  for (const raw of text.split('\n')) {
-    const line = raw.trim();
-    if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
-  }
-  let payload: any = null;
-  if (dataLines.length > 0) {
-    try {
-      payload = JSON.parse(dataLines.join('\n'));
-    } catch {
-      for (const d of dataLines) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 25000);
+  try {
+    const res = await fetch(MCP_URL, {
+      method: 'POST',
+      headers: {
+        ...HEADERS,
+        'Content-Type': 'application/json',
+        Accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: Date.now(),
+        method: 'tools/call',
+        params: { name: tool, arguments: args },
+      }),
+      signal: controller.signal,
+    });
+    if (!res.body) throw new Error(`Meko MCP ${res.status}: empty response`);
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let payload: any = null;
+    while (!payload) {
+      const { done, value } = await reader.read();
+      if (value) buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line.startsWith('data:')) continue;
         try {
-          const parsed = JSON.parse(d);
+          const parsed = JSON.parse(line.slice(5).trim());
           if (parsed && typeof parsed === 'object' && ('result' in parsed || 'error' in parsed)) {
             payload = parsed;
+            break;
           }
         } catch {
-          // ignore non-JSON frames
+          // incomplete frame — keep reading
         }
       }
+      if (payload) break;
+      if (done) break;
+      // Keep only the unterminated tail; a data frame split across chunks
+      // completes when the next chunk arrives.
+      const lastNl = buffer.lastIndexOf('\n');
+      buffer = lastNl >= 0 ? buffer.slice(lastNl + 1) : buffer;
     }
-  }
-  if (!payload) {
     try {
-      payload = JSON.parse(text);
+      await reader.cancel();
     } catch {
-      throw new Error(`Meko MCP ${res.status}: unreadable response`);
+      // ignore
     }
-  }
-  if (payload.error) {
-    throw new Error(payload.error.message ?? `Meko MCP error (${tool})`);
-  }
-  const result = payload.result ?? {};
-  // structuredContent.result and content[0].text are JSON *strings* — parse them.
-  let out: unknown = result.structuredContent?.result;
-  if (out === undefined) out = result.content?.[0]?.text ?? result;
-  if (typeof out === 'string') {
-    try {
-      out = JSON.parse(out);
-    } catch {
-      // keep the raw string
+    if (!payload) throw new Error(`Meko MCP ${res.status}: unreadable response`);
+    if (payload.error) {
+      throw new Error(payload.error.message ?? `Meko MCP error (${tool})`);
     }
+    const result = payload.result ?? {};
+    // structuredContent.result and content[0].text are JSON *strings* — parse them.
+    let out: unknown = result.structuredContent?.result;
+    if (out === undefined) out = result.content?.[0]?.text ?? result;
+    if (typeof out === 'string') {
+      try {
+        out = JSON.parse(out);
+      } catch {
+        // keep the raw string
+      }
+    }
+    return out;
+  } finally {
+    clearTimeout(timeout);
   }
-  return out;
 }
 
 const MCP_OPS: Record<string, string> = {
