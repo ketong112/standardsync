@@ -4,7 +4,7 @@ ContextCon (HackerEarth / YugabyteDB Meko), Theme 01: Coding agents and ADLC.
 A team teaches its coding standards once; every connected coding agent follows
 them from one shared Meko datapack.
 
-**Live demo:** (Vercel URL — see deployment section)
+**Live demo:** https://standardsync-mauve.vercel.app
 **Challenge:** https://www.hackerearth.com/lp/challenges/contextcon
 **Team:** Ardi's Team (solo, ardi ketong)
 
@@ -51,6 +51,15 @@ Frontend (Vercel): Vite + React + TypeScript + Tailwind
 Server (Vercel serverless, api/meko.ts):
   - Thin proxy to Meko Cloud. The API key lives in the server env only;
     the browser never sees it.
+  - All ops go through GET (op + JSON args in the query string): POST hangs
+    on this Vercel Node function (GETs return in ~1s, every POST hangs —
+    including a bodyless POST to an unknown op — while POSTs to other Vercel
+    projects from the same machine return in ~2s). The handler code itself
+    is proven fine locally (POST unknown_op returns 400 in 10ms), so the
+    hang is platform-side; GET-only keeps the app working for every visitor.
+  - The MCP client reads the SSE stream incrementally and resolves on the
+    first complete JSON-RPC frame (the server may hold the stream open),
+    with a 25s abort so a hung upstream fails fast instead of hanging.
 Data (Meko Cloud datapack "standardsync"):
   - Memories: 8 seeded coding standards (promoted to shared) + anything the
     Teacher teaches at runtime
