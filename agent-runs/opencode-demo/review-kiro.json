@@ -1,0 +1,57 @@
+{
+  "model": "glm-5.3-flash",
+  "seconds": 36.7,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 658,
+    "completion_tokens": 2136,
+    "total_tokens": 2794,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1657
+    }
+  },
+  "review": {
+    "violations": [
+      {
+        "standard_id": "api-retry",
+        "severity": "high",
+        "detail": "chargeCustomer calls send() exactly once with no retry or exponential backoff (max 3 attempts). A single transient failure will propagate directly and fail the user-facing operation."
+      },
+      {
+        "standard_id": "parameterized-sql",
+        "severity": "low",
+        "detail": "No SQL appears anywhere in the code, so the standard is not demonstrated. Per strict review rules, an absent standard counts as a violation (no parameterized query pattern to verify)."
+      },
+      {
+        "standard_id": "jsdoc",
+        "severity": "medium",
+        "detail": "Exported functions buildCharge and chargeCustomer have no JSDoc comments. chargeCustomer has only a single-line // comment that does not describe inputs, outputs, or errors (e.g., the integer-cents validation error)."
+      },
+      {
+        "standard_id": "result-objects",
+        "severity": "high",
+        "detail": "assertIntegerCents throws new Error(...) and buildCharge/chargeCustomer let it propagate across module boundaries. Errors must be returned as { ok: true, value } / { ok: false, error } Result objects instead."
+      },
+      {
+        "standard_id": "utc-timestamps",
+        "severity": "low",
+        "detail": "No timestamps are present in the code, so the UTC ISO 8601 requirement is not demonstrated. Absent standard counts as a violation under strict review."
+      },
+      {
+        "standard_id": "env-secrets",
+        "severity": "low",
+        "detail": "No secrets or credentials appear in the code (nothing hardcoded), but there is also no env-var-based secret handling to verify. Standard not clearly implemented; counted as violation per strict rules."
+      },
+      {
+        "standard_id": "request-ids",
+        "severity": "low",
+        "detail": "No API response is constructed in this code, so there is no X-Request-Id header or requestId field in a JSON body. Standard not demonstrated; counted as violation under strict rules."
+      }
+    ],
+    "passed": 1,
+    "checked": 8
+  }
+}

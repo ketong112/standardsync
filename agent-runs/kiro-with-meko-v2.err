@@ -1,0 +1,6 @@
+Warning: Kiro CLI is running as root. Tools and commands can create root-owned files or change permissions. Restart without sudo unless elevated access is intentional.
+Hide this warning: kiro-cli settings app.warnOnElevatedPrivileges false
+[tool] Running: @meko/context_search
+[tool] status: Completed
+[tool] Creating payment-with-meko-kiro.ts
+[tool] status: Completed

@@ -1,0 +1,6 @@
+Warning: Kiro CLI is running as root. Tools and commands can create root-owned files or change permissions. Restart without sudo unless elevated access is intentional.
+Hide this warning: kiro-cli settings app.warnOnElevatedPrivileges false
+(node:10818) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10818) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=103

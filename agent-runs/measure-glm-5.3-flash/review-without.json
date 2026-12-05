@@ -1,0 +1,21 @@
+{
+  "model": "glm-5.3-flash",
+  "finish_reason": "length",
+  "content": "",
+  "reasoning_chars": 26050,
+  "usage": {
+    "prompt_tokens": 1115,
+    "completion_tokens": 6000,
+    "total_tokens": 7115,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 5999
+    }
+  },
+  "seconds": 176.3,
+  "review": {
+    "raw": ""
+  }
+}

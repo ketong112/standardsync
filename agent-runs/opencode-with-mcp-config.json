@@ -1,0 +1,38 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "hcnsec": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "HCNSEC (local proxy)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8787/v1",
+        "apiKey": "local-proxy-no-real-key"
+      },
+      "models": {
+        "hcnsec-deepseek": {
+          "name": "DeepSeek V4.1 Flash via HCNSEC"
+        },
+        "hcnsec-glm": {
+          "name": "GLM 5.3 Flash via HCNSEC"
+        },
+        "hcnsec-qwen": {
+          "name": "Qwen3.8 Flash Next via HCNSEC"
+        },
+        "hcnsec-kimi": {
+          "name": "Kimi K3 via HCNSEC"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "meko": {
+      "type": "remote",
+      "url": "https://mcp.mekodata.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer mko_tkn_rrtxbylghjoyll447c5xbagsvyuptpxq2f374ra",
+        "User-Agent": "StandardSync/1.0"
+      },
+      "enabled": true
+    }
+  }
+}

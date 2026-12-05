@@ -1,0 +1,1 @@
+Wrote `payment-with-meko.ts`. The search returned one standard — amounts must be integers in minor units (cents), floats rejected — which the helper enforces (`toMinorUnits`, `assertMinorUnits`, `$10.50` as `1050`). Note: nothing was found about retry behavior, so no retry logic was included.

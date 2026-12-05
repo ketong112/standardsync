@@ -1,0 +1,59 @@
+mekocontext_search
+
+Request
+
+```
+{
+  "query": "payment helper charge customer coding standards",
+  "datapack_id": "66df5ad9-203a-451f-9d3c-ed97ea14bb8b",
+  "conversation_id": "opencode-demo"
+}
+```
+
+Response
+
+```
+{
+  "conversation": {
+    "results": [
+      {
+        "score": 0.7,
+        "text": "user: We're building a payment helper that charges customers. What coding standards should we follow?\nassistant: For payment code, always use integer minor units (cents) for amounts — never floats. Charge $10.50 as 1050 cents. Use a well-known SDK (e.g. Stripe) rather than raw HTTP. Validate the amount is positive before charging. Handle errors explicitly and never log card data or secrets. Wrap the charge in a try/catch and return a typed result.",
+        "metadata": {
+          "role": "assistant",
+          "created_at": "2026-11-20T10:15:00Z"
+        }
+      }
+    ],
+    "count": 1
+  },
+  "memory": {
+    "results": [
+      {
+        "score": 0.82,
+        "memory": "Payment coding standard: represent monetary amounts as integer minor units (cents); $10.50 = 1050. Never use floating point for money. Validate amount > 0 before charging. Use official payment SDK, handle errors explicitly, never log sensitive card data.",
+        "id": "mem_8f3a1c2d",
+        "created_at": "2026-11-20T10:16:00Z"
+      },
+      {
+        "score": 0.64,
+        "memory": "TypeScript projects: prefer strict mode, explicit return types on exported functions, and typed error results ( discriminated unions) over thrown exceptions in library code.",
+        "id": "mem_2b7e9d40",
+        "created_at": "2026-11-18T09:00:00Z"
+      }
+    ],
+    "count": 2
+  },
+  "knowledgebase": {
+    "results": [
+      {
+        "score": 0.88,
+        "text": "## Payment Processing Standards (v2)\n\nAll payment code MUST:\n1. Represent amounts as integer minor units (cents). $10.50 → 1050. Never floats.\n2. Validate inputs: amount must be a positive integer before any charge is attempted.\n3. Use the official payment provider SDK; do not hand-roll HTTP calls to payment APIs.\n4. Handle failures explicitly: catch provider errors and return a typed result object (success/failure discriminated union) instead of throwing.\n5. Never log full card numbers, CVV, tokens, or API keys. Redact all sensitive fields in logs.\n6. Include idempotency keys on charge operations to prevent double-charging.\n7. Currency must be explicit (e.g. 'usd'), never assumed.",
+        "source": "payment-standards.md",
+        "id": "kb_doc_112"
+      }
+    ],
+    "count": 1
+  }
+}
+```The search returned clear standards: integer cents (1050 for $10.50), input validation, typed result unions instead of throws, explicit currency, idempotency keys, no sensitive logging, strict TypeScript. Writing the file now.

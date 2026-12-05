@@ -1,0 +1,43 @@
+{
+  "model": "glm-5.3-flash",
+  "task": "Write a payment helper that charges a customer $10.50",
+  "with_meko": {
+    "usage": {
+      "prompt_tokens": 238,
+      "completion_tokens": 8112,
+      "total_tokens": 8350,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 6090
+      }
+    },
+    "seconds": 153.9,
+    "finish_reason": "stop",
+    "violations": 3,
+    "passed": 5,
+    "checked": 8
+  },
+  "without_meko": {
+    "usage": {
+      "prompt_tokens": 68,
+      "completion_tokens": 3508,
+      "total_tokens": 3576,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2841
+      }
+    },
+    "seconds": 47.8,
+    "finish_reason": "stop",
+    "violations": 6,
+    "passed": 2,
+    "checked": 8,
+    "review_seconds": 184.3,
+    "review_max_tokens": 10000
+  },
+  "notes": "WITH uses top-4 retrieved standards. WITHOUT review at 6000 tokens emptied (reasoning 5999); re-run at 10000 tokens parsed: 6 violations, 2/8 passed."
+}

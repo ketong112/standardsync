@@ -1,0 +1,39 @@
+{
+  "model": "glm-5.3-flash",
+  "finish_reason": "stop",
+  "content": "```json\n{\n  \"violations\": [\n    {\n      \"standard_id\": \"result-objects\",\n      \"severity\": \"high\",\n      \"detail\": \"Errors are thrown across module boundaries as PaymentError (e.g., 'throw new PaymentError(\\\"invalid_input\\\", ...)', 'throw new PaymentError(\\\"db_error\\\", ...)') instead of being returned as typed Result objects ({ ok: true, value } / { ok: false, error }). The JSDoc for chargeCustomerTenFifty explicitly documents rejection with PaymentError, directly contradicting the standard.\"\n    },\n    {\n      \"standard_id\": \"utc-timestamps\",\n      \"severity\": \"medium\",\n      \"detail\": \"The created_at column is populated with SQL NOW(), whose rendered value depends on the database session timezone, rather than an explicit UTC ISO 8601 string (e.g., new Date().toISOString()). The standard is not clearly implemented.\"\n    },\n    {\n      \"standard_id\": \"request-ids\",\n      \"severity\": \"medium\",\n      \"detail\": \"No request id is generated, propagated, or returned anywhere in the module: the fetch call to the payments API sends no X-Request-Id header, and no requestId field appears in any response body. The standard is absent from the code.\"\n    }\n  ],\n  \"passed\": 5,\n  \"checked\": 8\n}\n```",
+  "reasoning_chars": 7499,
+  "usage": {
+    "prompt_tokens": 2468,
+    "completion_tokens": 2031,
+    "total_tokens": 4499,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1746
+    }
+  },
+  "seconds": 34.9,
+  "review": {
+    "violations": [
+      {
+        "standard_id": "result-objects",
+        "severity": "high",
+        "detail": "Errors are thrown across module boundaries as PaymentError (e.g., 'throw new PaymentError(\"invalid_input\", ...)', 'throw new PaymentError(\"db_error\", ...)') instead of being returned as typed Result objects ({ ok: true, value } / { ok: false, error }). The JSDoc for chargeCustomerTenFifty explicitly documents rejection with PaymentError, directly contradicting the standard."
+      },
+      {
+        "standard_id": "utc-timestamps",
+        "severity": "medium",
+        "detail": "The created_at column is populated with SQL NOW(), whose rendered value depends on the database session timezone, rather than an explicit UTC ISO 8601 string (e.g., new Date().toISOString()). The standard is not clearly implemented."
+      },
+      {
+        "standard_id": "request-ids",
+        "severity": "medium",
+        "detail": "No request id is generated, propagated, or returned anywhere in the module: the fetch call to the payments API sends no X-Request-Id header, and no requestId field appears in any response body. The standard is absent from the code."
+      }
+    ],
+    "passed": 5,
+    "checked": 8
+  }
+}

@@ -1,0 +1,1 @@
+Wrote `payment-without-meko.ts` — a payment helper that charges a customer $10.50 (amount handled in cents to avoid float issues).

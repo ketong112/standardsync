@@ -1,0 +1,53 @@
+{
+  "model": "glm-5.3-flash",
+  "max_tokens": 10000,
+  "seconds": 184.3,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 1115,
+    "completion_tokens": 9245,
+    "total_tokens": 10360,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 8836
+    }
+  },
+  "review": {
+    "violations": [
+      {
+        "standard_id": "api-retry",
+        "severity": "high",
+        "detail": "gateway.createCharge is invoked exactly once with no retry loop, no exponential backoff, and no max-attempt (3) handling; a single transient gateway failure is rethrown as PaymentError and fails the operation. The idempotencyKey doc mentions caller-side retries, but the function itself never retries."
+      },
+      {
+        "standard_id": "result-objects",
+        "severity": "high",
+        "detail": "All error paths throw PaymentError (invalid input, gateway failure, declined charge) and the JSDoc explicitly advertises @throws; errors cross the module boundary as exceptions instead of typed Result objects ({ ok: true, value } / { ok: false, error }), so callers cannot handle an explicit error branch."
+      },
+      {
+        "standard_id": "parameterized-sql",
+        "severity": "low",
+        "detail": "No SQL or database access exists anywhere in the module, so parameterized-query compliance is not implemented or verifiable; per review rule, an absent standard counts as a violation."
+      },
+      {
+        "standard_id": "utc-timestamps",
+        "severity": "low",
+        "detail": "No timestamps are created, stored, or formatted anywhere in the module, so UTC ISO 8601 handling is not implemented or verifiable; per review rule, an absent standard counts as a violation."
+      },
+      {
+        "standard_id": "env-secrets",
+        "severity": "low",
+        "detail": "No hardcoded credentials were found, but there is also no environment-variable-based secret loading; the standard's practice is not implemented or verifiable in this code, so it counts as a violation."
+      },
+      {
+        "standard_id": "request-ids",
+        "severity": "low",
+        "detail": "No API response layer exists in the module; no X-Request-Id header or requestId JSON body field is implemented anywhere, so the standard is not satisfied."
+      }
+    ],
+    "passed": 2,
+    "checked": 8
+  }
+}

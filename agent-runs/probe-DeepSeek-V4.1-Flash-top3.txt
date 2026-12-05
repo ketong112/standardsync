@@ -1,0 +1,145 @@
+```ts
+import { randomUUID } from "node:crypto";
+
+// Team standard: money is always integer minor units (cents). $10.50 === 1050.
+const CHARGE_AMOUNT_CENTS = 1050;
+const CURRENCY = "usd";
+const MAX_ATTEMPTS = 3;
+const BASE_BACKOFF_MS = 250;
+const PAYMENT_PROVIDER_URL = "https://api.payments.example.com/v1/charges";
+
+// Minimal shape of the shared db helper (parameterized queries only).
+interface DbClient {
+  query<T = unknown>(sql: string, params: unknown[]): Promise<{ rows: T[] }>;
+}
+declare const db: DbClient;
+
+export class PaymentError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode?: number,
+    readonly retryable: boolean = false,
+  ) {
+    super(message);
+    this.name = "PaymentError";
+  }
+}
+
+export interface ChargeCustomerResult {
+  paymentId: string;
+  providerChargeId: string;
+  amountCents: number;
+  currency: string;
+  status: string;
+}
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+// Team standard: external API calls retry with exponential backoff, max 3 attempts.
+async function fetchWithBackoff(url: string, init: RequestInit): Promise<Response> {
+  let lastError: Error | undefined;
+
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch(url, init);
+
+      if (response.ok) {
+        return response;
+      }
+
+      const body = await response.text().catch(() => "");
+      const retryable = response.status === 429 || response.status >= 500;
+      const error = new PaymentError(
+        `Payment provider responded with ${response.status}: ${body}`,
+        response.status,
+        retryable,
+      );
+
+      if (!retryable) {
+        // 4xx (other than 429) will not succeed on retry — fail fast.
+        throw error;
+      }
+      lastError = error;
+    } catch (err) {
+      if (err instanceof PaymentError && !err.retryable) {
+        throw err;
+      }
+      lastError = err instanceof Error ? err : new Error(String(err));
+    }
+
+    if (attempt < MAX_ATTEMPTS) {
+      await sleep(BASE_BACKOFF_MS * 2 ** (attempt - 1));
+    }
+  }
+
+  throw lastError ?? new PaymentError("Payment provider request failed after retries");
+}
+
+export async function chargeCustomer(customerId: string): Promise<ChargeCustomerResult> {
+  if (!customerId || typeof customerId !== "string") {
+    throw new PaymentError("customerId is required");
+  }
+
+  const apiKey = process.env.PAYMENT_PROVIDER_API_KEY;
+  if (!apiKey) {
+    throw new PaymentError("PAYMENT_PROVIDER_API_KEY is not configured");
+  }
+
+  // Look up the customer's default payment method. Parameterized query.
+  const customerResult = await db.query<{ payment_method_token: string | null }>(
+    "SELECT payment_method_token FROM customers WHERE id = $1",
+    [customerId],
+  );
+  const paymentMethodToken = customerResult.rows[0]?.payment_method_token;
+  if (!paymentMethodToken) {
+    throw new PaymentError(`No payment method on file for customer ${customerId}`);
+  }
+
+  // Idempotency key ensures provider-side retries never double-charge the customer.
+  const idempotencyKey = randomUUID();
+
+  const response = await fetchWithBackoff(PAYMENT_PROVIDER_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      "Idempotency-Key": idempotencyKey,
+    },
+    body: JSON.stringify({
+      amount: CHARGE_AMOUNT_CENTS,
+      currency: CURRENCY,
+      payment_method: paymentMethodToken,
+      metadata: { customer_id: customerId },
+    }),
+  });
+
+  const charge = (await response.json()) as { id?: string; status?: string };
+  if (!charge.id) {
+    throw new PaymentError("Payment provider returned a malformed charge response");
+  }
+  const status = charge.status ?? "succeeded";
+
+  // Record the charge. Parameterized query — never interpolate user input into SQL.
+  const inserted = await db.query<{ id: string }>(
+    `INSERT INTO payments
+       (customer_id, provider_charge_id, amount_cents, currency, status, idempotency_key)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id`,
+    [customerId, charge.id, CHARGE_AMOUNT_CENTS, CURRENCY, status, idempotencyKey],
+  );
+
+  const paymentId = inserted.rows[0]?.id;
+  if (!paymentId) {
+    throw new PaymentError("Failed to record payment after successful charge");
+  }
+
+  return {
+    paymentId,
+    providerChargeId: charge.id,
+    amountCents: CHARGE_AMOUNT_CENTS,
+    currency: CURRENCY,
+    status,
+  };
+}
+```

@@ -1,0 +1,7 @@
+I wrote `payment-with-meko-kiro.ts`. It charges $10.50 as `1050` integer cents, and it rejects non-integer amounts before sending.
+
+The search returned only one standard, which was a partial match. It said that amounts must be integers in minor units (cents) and that floats are rejected. Parts of that chunk came back blank, so I couldn't see the error code or the rest of the text.
+
+The search returned nothing on retry behavior, so the helper has no retry logic. If you have a retry standard, tell me and I'll add it.
+
+I didn't run any other commands.

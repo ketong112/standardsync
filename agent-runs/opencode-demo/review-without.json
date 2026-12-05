@@ -1,0 +1,62 @@
+{
+  "model": "glm-5.3-flash",
+  "seconds": 90.2,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 736,
+    "completion_tokens": 4743,
+    "total_tokens": 5479,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 4194
+    }
+  },
+  "review": {
+    "violations": [
+      {
+        "standard_id": "money-integers",
+        "severity": "high",
+        "detail": "CHARGE_AMOUNT_USD is declared as a float (10.5) and ChargeResult.amount returns dollars as a float. Money is not stored/returned as an integer in minor units; cents are only derived transiently via Math.round(CHARGE_AMOUNT_USD * 100) at the gateway call site."
+      },
+      {
+        "standard_id": "api-retry",
+        "severity": "high",
+        "detail": "gateway.createCharge is invoked exactly once with no retry logic and no exponential backoff (max 3 attempts). A single transient failure from the external payment API fails the user-facing charge operation."
+      },
+      {
+        "standard_id": "parameterized-sql",
+        "severity": "low",
+        "detail": "No SQL or parameterized queries are present anywhere in the code, so compliance with the parameterized-SQL standard is not implemented/demonstrable (absent)."
+      },
+      {
+        "standard_id": "jsdoc",
+        "severity": "medium",
+        "detail": "The exported public function chargeCustomer has no JSDoc comment describing its inputs, outputs, or the errors it can return."
+      },
+      {
+        "standard_id": "result-objects",
+        "severity": "medium",
+        "detail": "Errors are returned as a ChargeResult with a success boolean and optional free-form error string, not the required typed Result object shape ({ ok: true, value } / { ok: false, error }). The code also relies on catching a thrown error from the gateway rather than handling an explicit error branch."
+      },
+      {
+        "standard_id": "utc-timestamps",
+        "severity": "low",
+        "detail": "No timestamps are generated or handled in the code; the UTC ISO 8601 timestamp requirement is not implemented (absent)."
+      },
+      {
+        "standard_id": "env-secrets",
+        "severity": "low",
+        "detail": "No secrets or API keys are sourced from environment variables anywhere in the code; the env-secrets standard is not implemented (absent), so compliance cannot be verified."
+      },
+      {
+        "standard_id": "request-ids",
+        "severity": "medium",
+        "detail": "The returned result contains no requestId field and no X-Request-Id header is set, so responses (including the error path) cannot be traced through logs."
+      }
+    ],
+    "passed": 0,
+    "checked": 8
+  }
+}

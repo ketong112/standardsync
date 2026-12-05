@@ -1,0 +1,5 @@
+I can't run that search. The meko `context_search` tool isn't available in this session. My tool list has no meko MCP tool, and `kiro_powers` shows no installed powers. I haven't written `payment-with-meko-kiro.ts`. Without the search results I'd be guessing at the standards, and the file is supposed to follow exactly what the search returns.
+
+To fix this, check that the meko server is configured and connected in `.kiro/settings/mcp.json` or `~/.kiro/settings/mcp.json`. You can also check its status in the MCP Server view. Once it's connected, send the request again.
+
+If you'd rather not wait, I can write the file using the usual conventions for the search terms: integer cents for money, and API calls with retries. I'd label it as not based on the datapack. Tell me if you want that.

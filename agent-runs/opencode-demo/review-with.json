@@ -1,0 +1,57 @@
+{
+  "model": "glm-5.3-flash",
+  "seconds": 53.8,
+  "finish_reason": "stop",
+  "usage": {
+    "prompt_tokens": 777,
+    "completion_tokens": 2625,
+    "total_tokens": 3402,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2216
+    }
+  },
+  "review": {
+    "violations": [
+      {
+        "standard_id": "api-retry",
+        "severity": "high",
+        "detail": "chargeCustomer calls api.charge exactly once with no retry or exponential backoff (max 3 attempts). A single transient failure will fail this user-facing charge operation."
+      },
+      {
+        "standard_id": "result-objects",
+        "severity": "high",
+        "detail": "Errors are thrown, not returned as Result objects: toMinorUnits and assertMinorUnits throw TypeError, and chargeCustomer propagates exceptions across the module boundary instead of returning { ok: false, error }."
+      },
+      {
+        "standard_id": "jsdoc",
+        "severity": "medium",
+        "detail": "Public functions toMinorUnits, assertMinorUnits, and chargeCustomer have no JSDoc comments describing inputs, outputs, or errors."
+      },
+      {
+        "standard_id": "request-ids",
+        "severity": "medium",
+        "detail": "The API response type ChargeResult contains no requestId field, and there is no X-Request-Id header handling anywhere in the code."
+      },
+      {
+        "standard_id": "parameterized-sql",
+        "severity": "low",
+        "detail": "No SQL is present in the module, so parameterized querying is not implemented or verifiable; standard is absent."
+      },
+      {
+        "standard_id": "utc-timestamps",
+        "severity": "low",
+        "detail": "No timestamp creation or storage exists in the code; the UTC ISO 8601 convention is not implemented."
+      },
+      {
+        "standard_id": "env-secrets",
+        "severity": "low",
+        "detail": "No hardcoded credentials were found, but there is also no code sourcing secrets from environment variables, so the standard is not clearly implemented."
+      }
+    ],
+    "passed": 1,
+    "checked": 8
+  }
+}

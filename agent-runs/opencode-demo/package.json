@@ -1,0 +1,10 @@
+{
+  "name": "opencode-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.100",
+    "ai": "^7.1.1"
+  }
+}
