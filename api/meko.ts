@@ -130,6 +130,8 @@ const MCP_OPS: Record<string, string> = {
   conversation_create: 'conversation_create',
   conversation_get: 'conversation_get',
   conversation_add_message: 'conversation_add_message',
+  artifact_put: 'artifact_put',
+  artifact_get: 'artifact_get',
 };
 
 export default async function handler(req: any, res: any) {

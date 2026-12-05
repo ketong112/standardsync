@@ -90,4 +90,23 @@ export const meko = {
   }) => request<{ status?: string; message_id?: string }>('conversation_add_message', args),
   conversationGet: (args: { conversation_id: string; agent_id: string }) =>
     request<ConversationDetail>('conversation_get', args),
+  artifactPut: (args: {
+    filename: string;
+    content_type: string;
+    content_base64: string;
+    conversation_id: string;
+    agent_id: string;
+  }) =>
+    request<{ artifact_id: string; content_hash: string; filename: string; size_bytes: number; stored_in: string }>(
+      'artifact_put',
+      args,
+    ),
+  artifactGet: (args: { content_hash: string; conversation_id: string; agent_id: string }) =>
+    request<{
+      artifact_id: string;
+      content_hash: string;
+      filename: string;
+      content_base64?: string;
+      content_base64_large?: string;
+    }>('artifact_get', args),
 };
